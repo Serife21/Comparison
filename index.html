@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adjective Race – Comparatives & Superlatives</title>
+<meta name="claude:search" content="A race game to practise English comparatives and superlatives (-er/-est) for grade 6. Players type or choose the correct form, with spelling rules like bigger, busier and stranger, and irregular forms like better and worse. Looks like a colourful space race quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#1b2a3a;--mut:#5d6f82;--pri:#2f6fed;--ok:#1f9d55;--bad:#d64545;--ln:#d9e2ee;--warn:#f0a020;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--card:#192536;--tx:#eaf1f9;--mut:#9db0c4;--pri:#6b9bff;--ok:#44c47a;--bad:#ff7777;--ln:#2b3c52;--warn:#ffc35c}}
+:root[data-theme="dark"]{--bg:#0f1722;--card:#192536;--tx:#eaf1f9;--mut:#9db0c4;--pri:#6b9bff;--ok:#44c47a;--bad:#ff7777;--ln:#2b3c52;--warn:#ffc35c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;margin:12px 0}
+.mut{color:var(--mut)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--ln);background:var(--card);color:var(--tx);padding:10px 14px}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+.track{position:relative;height:44px;margin:6px 0;border-radius:22px;background:var(--bg);border:1px solid var(--ln);overflow:hidden}
+.track:after{content:"🏁";position:absolute;right:8px;top:6px;font-size:22px}
+.car{position:absolute;top:4px;left:0;font-size:28px;transition:left .6s ease;line-height:36px}
+.lbl{font-size:.8rem;color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:100%;background:var(--pri)}
+.q{font-size:1.25rem;font-weight:700;margin:8px 0}
+.q b{color:var(--pri);border-bottom:3px dotted var(--pri)}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--tx);margin:8px 0}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{text-align:left;font-size:1.1rem}
+.fb{min-height:3.2em;margin-top:8px;padding:10px;border-radius:12px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.fb.no{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--ln);padding:6px;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>🚀 Adjective Race</h1>
+<div class="mut">Comparatives &amp; Superlatives · Klasse 6 · Go Ahead</div>
+<div class="card">
+  <div class="lbl">You 🚀</div><div class="track"><span class="car" id="me">🚀</span></div>
+  <div class="lbl">Robo-Rival 🤖</div><div class="track"><span class="car" id="rv">🤖</span></div>
+  <div class="row mut"><span id="st">⭐ 0</span><span id="sk">🔥 Streak: 0</span></div>
+</div>
+<div class="card" id="box"></div>
+</main>
+<script>
+var DATA=[],H={
+reg:"Short adjective → add -er / -est. (Kurzes Adjektiv: -er / -est)",
+dbl:"Short vowel + one consonant → double the consonant: big → bigger → the biggest. (Konsonant verdoppeln!)",
+y:"Consonant + -y → y becomes i: busy → busier → the busiest. (y wird zu i)",
+e:"Ends in -e → just add -r / -st: strange → stranger → the strangest. (nur -r / -st)",
+irr:"Irregular! Learn by heart: good – better – the best. (unregelmäßig)"};
+function add(t,list){list.split(" ").forEach(function(a){var c,s;
+ if(t=="reg"){c=a+"er";s=a+"est"}
+ if(t=="dbl"){var d=a+a.slice(-1);c=d+"er";s=d+"est"}
+ if(t=="y"){var b=a.slice(0,-1);c=b+"ier";s=b+"iest"}
+ if(t=="e"){c=a+"r";s=a+"st"}
+ DATA.push({a:a,c:c,s:s,t:t})})}
+add("reg","old fast tall long cheap small young cold slow high");
+add("dbl","big hot fat thin sad wet");
+add("y","busy funny easy happy heavy noisy lazy");
+add("e","strange nice large safe late wide");
+[["good","better","best"],["bad","worse","worst"],["far","further","furthest"]].forEach(function(x){DATA.push({a:x[0],c:x[1],s:x[2],t:"irr"})});
+var NAMES=["Anna","Ben","Mia","Tom","Lena","Max"],GOAL=8,TIME=15;
+var me,rv,score,streak,qn,cur,timer,left,locked,miss,box=document.getElementById("box");
+function sh(a){return a.sort(function(){return Math.random()-.5})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function start(){me=0;rv=0;score=0;streak=0;qn=0;miss={};upd();next()}
+function upd(){document.getElementById("me").style.left="calc("+(me/GOAL*100)*.88+"% + 2px)";
+ document.getElementById("rv").style.left="calc("+(rv/GOAL*100)*.88+"% + 2px)";
+ document.getElementById("st").textContent="⭐ "+score;document.getElementById("sk").textContent="🔥 Streak: "+streak}
+function intro(){box.innerHTML='<div class="q">Ready, steady, go!</div><p>Answer the questions. Right answer = your rocket moves. Wrong answer or too slow = the robot moves. First to the 🏁 wins!</p><p class="mut">Watch the spelling: <i>bigger, busier, stranger, better…</i></p><button class="p" id="go">Start</button>';
+ document.getElementById("go").onclick=start}
+function next(){var it=pick(DATA),deg=Math.random()<.5?"c":"s",mode=Math.random()<.5?"type":"choice";
+ var nm=sh(NAMES.slice()),ans=deg=="c"?it.c:"the "+it.s;
+ var sent=deg=="c"?nm[0]+" is ___ than "+nm[1]+". ":nm[0]+" is ___ of all. ";
+ cur={it:it,deg:deg,mode:mode,ans:ans,sent:sent};locked=false;qn++;
+ var h='<div class="row mut"><span>Question '+qn+'</span><span>'+(deg=="c"?"Comparative":"Superlative")+'</span></div><div class="bar"><i id="tb"></i></div><div class="q">'+sent.replace("___","<b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b>")+'('+it.a+')</div>';
+ if(mode=="type"){h+='<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the '+(deg=="c"?"comparative":"superlative")+'…"><button class="p" id="ok">Check ✔</button>'}
+ else{var P=[[it.a+"er",it.a+"est"],["more "+it.a,"the most "+it.a],[it.a+"r",it.a+"st"],[it.a+it.a.slice(-1)+"er",it.a+it.a.slice(-1)+"est"],[it.a.slice(0,-1)+"ier",it.a.slice(0,-1)+"iest"]];
+  var w=[];P.forEach(function(p){var x=deg=="c"?p[0]:(p[1].indexOf("the ")==0?p[1]:"the "+p[1]);if(x!=ans&&w.indexOf(x)<0)w.push(x)});
+  var o=sh([ans].concat(sh(w).slice(0,2)));h+='<div class="opts">';o.forEach(function(x){h+='<button class="op">'+x+'</button>'});h+='</div>'}
+ h+='<div class="fb" id="fb"></div>';box.innerHTML=h;
+ if(mode=="type"){var i=document.getElementById("in");i.focus();document.getElementById("ok").onclick=function(){fin(i.value)};i.onkeydown=function(e){if(e.key=="Enter")fin(i.value)}}
+ else Array.prototype.forEach.call(document.querySelectorAll(".op"),function(b){b.onclick=function(){fin(b.textContent)}});
+ left=TIME;clearInterval(timer);timer=setInterval(function(){left-=.1;var t=document.getElementById("tb");if(t)t.style.width=(left/TIME*100)+"%";if(left<=0)fin(null)},100)}
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g," ").replace(/^the /,"").replace(/ than$/,"")}
+function fin(v){if(locked)return;locked=true;clearInterval(timer);
+ var good=v!==null&&norm(v)==norm(cur.ans),fb=document.getElementById("fb");
+ if(good){score+=10+Math.min(streak,5)*2;streak++;me++;if(Math.random()<.3)rv++;
+  fb.className="fb ok";fb.innerHTML="✅ Correct! <b>"+cur.ans+"</b><br><span class='mut'>"+H[cur.it.t]+"</span>"}
+ else{streak=0;rv++;miss[cur.it.t]=(miss[cur.it.t]||0)+1;
+  fb.className="fb no";fb.innerHTML=(v===null?"⏰ Time’s up! ":"❌ Not quite. ")+"Correct: <b>"+cur.ans+"</b><br><span class='mut'>"+H[cur.it.t]+"</span>"}
+ upd();var d=document.createElement("button");d.className="p";d.textContent="Next ➜";d.style.marginTop="8px";fb.appendChild(d);
+ Array.prototype.forEach.call(document.querySelectorAll(".op,#ok"),function(b){b.disabled=true});
+ var ins=document.getElementById("in");if(ins)ins.disabled=true;
+ d.onclick=function(){if(me>=GOAL||rv>=GOAL)end();else next()};d.focus()}
+function end(){var win=me>=GOAL&&me>=rv,names={reg:"-er / -est",dbl:"Doubling (bigger)",y:"y → i (busier)",e:"-e words (stranger)",irr:"Irregular (better)"};
+ var h='<div class="q">'+(win?"🏆 You win the race!":"🤖 The robot wins this time!")+'</div><p>Score: <b>⭐ '+score+'</b> · Questions: '+qn+'</p>';
+ var k=Object.keys(miss);
+ if(k.length){h+='<p>Practise these rules again:</p><table>';k.forEach(function(x){h+='<tr><td>'+names[x]+'</td><td>'+miss[x]+'× wrong</td></tr>'});h+='</table>'}
+ else h+='<p>🌟 Perfect – no mistakes!</p>';
+ h+='<p><button class="p" id="again">Play again</button></p>';box.innerHTML=h;document.getElementById("again").onclick=start}
+intro();upd();
+</script>
+</body>
+</html>
